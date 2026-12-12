@@ -3,18 +3,25 @@
   if (!splash?.showModal) return;
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const logo = splash.querySelector('img');
-  const key = 'dfs-splash-seen';
+  const logos = [...splash.querySelectorAll('img')];
 
-  // Entradas por âncora e recargas também contam como visita à página inicial.
-  try {
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, 'true');
-  } catch {
-    // Sem armazenamento, priorizar o acesso direto em vez de repetir a abertura.
-    return;
+  if (splash.hasAttribute('data-patient')) {
+    // O espaço público não armazena dados nem repete a passagem na navegação interna.
+    if (document.referrer) {
+      const originPage = new URL(document.referrer);
+      if (originPage.origin === location.origin && !['/', '/index.html'].includes(originPage.pathname)) return;
+    }
+  } else {
+    // Entradas por âncora e recargas também contam como visita à página inicial.
+    try {
+      const key = 'dfs-splash-seen';
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, 'true');
+    } catch {
+      return;
+    }
   }
-  if (location.hash || motion.matches || !logo) return;
+  if (location.hash || motion.matches || !logos.length) return;
 
   const events = new AbortController();
   const options = { signal: events.signal };
@@ -73,7 +80,7 @@
             ctx.fillRect(x - 1, y - 1, 2, 2);
           }
         }
-        ctx.globalAlpha = line % 10 === 0 ? 0.78 : 0.15 + 0.24 * (offset + 0.5);
+        ctx.globalAlpha = line % 10 === 0 ? 0.29 : 0.02 + 0.08 * (offset + 0.5);
         ctx.lineWidth = line % 10 === 0 ? 1 : 0.65;
         ctx.stroke();
       }
@@ -99,10 +106,10 @@
 
   function start() {
     if (location.hash || motion.matches || document.hidden || window.scrollY ||
-        document.activeElement !== document.body || (logo.complete && !logo.naturalWidth)) return;
+        document.activeElement !== document.body || logos.some(logo => logo.complete && !logo.naturalWidth)) return;
 
     splash.addEventListener('close', finish, options);
-    logo.addEventListener('error', finish, options);
+    logos.forEach(logo => logo.addEventListener('error', finish, options));
     motion.addEventListener('change', finish, options);
     window.addEventListener('pagehide', finish, options);
     window.addEventListener('hashchange', finish, options);
@@ -111,20 +118,21 @@
     // A linha do tempo do navegador começa no primeiro quadro renderizado.
     // Encerrar também em caso de cancelamento, sem um segundo relógio em JS.
     try {
-      // Faces da borda dourada atrás da imagem original, separadas no eixo Z.
-      const emblem = splash.querySelector('.splash-emblem');
-      if (CSS.supports('mask-image', 'url("images/logo-icon.png")')) {
-        for (let i = 1; i <= 8; i++) {
-          const edge = document.createElement('span');
-          edge.className = 'splash-edge';
-          edge.style.setProperty('--depth', `-${i}px`);
-          emblem.prepend(edge);
-        }
-      }
       splash.showModal();
       const timeline = splash.getAnimations().find(a => a.animationName === 'splash-exit');
       if (!timeline) return finish();
       timeline.finished.then(finish, finish);
+      // Se a arte ainda estiver carregando ao revelar o nome, manter a fonte local
+      // até o fim da abertura para evitar uma troca de assinatura durante a leitura.
+      const name = splash.querySelector('.splash-name');
+      const signature = name?.querySelector('img');
+      if (signature && !signature.complete) {
+        name.classList.add('is-lettering');
+        signature.addEventListener('load', () => {
+          const progress = timeline.currentTime / timeline.effect.getComputedTiming().duration;
+          if (progress < 0.13) name.classList.remove('is-lettering');
+        }, options);
+      }
       drawThreads(timeline);
     } catch {
       finish();

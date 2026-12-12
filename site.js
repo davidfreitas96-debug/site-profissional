@@ -1,5 +1,17 @@
 (() => {
   document.documentElement.classList.add('js');
+  const emblem = document.querySelector('.logo-picture img');
+  if (emblem) {
+    const restore = () => { emblem.src = 'images/logo-icon.webp'; };
+    if (emblem.complete && !emblem.naturalWidth) restore();
+    else emblem.addEventListener('error', restore, { once: true });
+  }
+  const identity = document.querySelector('.logo-text .signature-art img');
+  if (identity) {
+    const fallback = () => document.documentElement.classList.add('identity-fallback');
+    if (identity.complete && !identity.naturalWidth) fallback();
+    else identity.addEventListener('error', fallback, { once: true });
+  }
   // Abrir links diretos na seção pedida sem percorrer toda a página.
   if (location.hash) {
     const root = document.documentElement;
@@ -12,8 +24,8 @@
   const navigation = document.getElementById('navigation');
   const logoLink = document.querySelector('.logo-area');
   const mobilePortalLink = document.querySelector('.mobile-portal-link');
-  // Mantido em sincronia com o breakpoint do menu em styles.css.
-  const mobileNavigation = window.matchMedia('(max-width: 1279px)');
+  // Mantido em sincronia com o breakpoint do menu em inicio.css.
+  const mobileNavigation = window.matchMedia('(max-width: 1099px)');
 
   const setNavigationState = (open, { returnFocus = false } = {}) => {
     if (!navToggle || !navigation) return;
@@ -127,7 +139,7 @@
       }
       floatingContact.classList.toggle('is-obstructing', visible.size > 0);
     });
-    document.querySelectorAll('#avaliacoes, .emergency-notice').forEach(el => observer.observe(el));
+    document.querySelectorAll('#inicio, #avaliacoes, #agendamento, #contato, #duvidas, #atendimentos').forEach(el => observer.observe(el));
   }
 
   const year = document.getElementById('current-year');
@@ -151,6 +163,11 @@
     };
 
     contactForm.addEventListener('submit', (event) => {
+      if (contactForm.hasAttribute('data-local-preview')) {
+        event.preventDefault();
+        if (submitStatus) submitStatus.textContent = 'Campos conferidos. Na prévia local, nenhuma mensagem é enviada.';
+        return;
+      }
       if (contactForm.dataset.submitting === 'true') {
         event.preventDefault();
         return;
@@ -174,23 +191,86 @@
     window.addEventListener('pageshow', resetSubmitState);
   }
 
-  const revealElements = document.querySelectorAll(
-    'section, .service-card, .lattes-link, .faq-item, .for-who-list li, .how-list li, .booking-image, .about-image, .approach-image'
-  );
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!reducedMotion && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('enhanced-motion');
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    revealElements.forEach((element) => revealObserver.observe(element));
-  } else {
-    revealElements.forEach((element) => element.classList.add('is-visible'));
+  // Destaque da seção atual e seleção do serviço, sem gravar preferências.
+  const sections = [...document.querySelectorAll('main > section[id], footer[id]')];
+  const links = [...document.querySelectorAll('.navigation a[href^="#"]')];
+  if (links.length && siteHeader) {
+    let scheduled = false;
+    function highlight() {
+      scheduled = false;
+      const line = siteHeader.offsetHeight + innerHeight * .2;
+      const current = scrollY + innerHeight >= document.documentElement.scrollHeight - 3
+        ? sections.at(-1) : sections.filter(el => el.getBoundingClientRect().top <= line).at(-1);
+      for (const a of links) {
+        if (a.hash === '#' + current?.id) a.setAttribute('aria-current','location');
+        else a.removeAttribute('aria-current');
+      }
+    }
+    function refresh() {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(highlight);
+    }
+    highlight();
+    for (const name of ['scroll', 'resize', 'pageshow']) window.addEventListener(name,refresh,{passive:true});
+    document.addEventListener('toggle',refresh,true);
   }
+  document.querySelectorAll('[data-choice]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const select = document.getElementById('service');
+      const option = select?.options[Number(link.dataset.choice)];
+      if (!option) return;
+      select.value = option.value;
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+      const formTitle = document.getElementById('contact-title');
+      if (formTitle) {
+        formTitle.tabIndex = -1;
+        formTitle.focus({preventScroll:true});
+      }
+    });
+  });
+  const search = document.querySelector('.faq-search');
+  if (search) {
+    const field = search.querySelector('input');
+    const clear = search.querySelector('button');
+    const status = search.querySelector('[role="status"]');
+    const clean = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+    const rows = [...document.querySelectorAll('.faq-item')].map(item => ({
+      item, value: clean(item.textContent.replace(/\s+/g, ' '))
+    }));
+    function filter() {
+      const query = clean(field.value.trim());
+      const words = query.split(/\s+/);
+      let total = 0;
+      for (const {item, value} of rows) {
+        item.hidden = !words.every(word => value.includes(word));
+        if (!item.hidden) total++;
+      }
+      clear.hidden = !field.value;
+      status.textContent = !query ? '' : !total ? 'Nenhuma pergunta encontrada. Tente outro termo.'
+        : total === 1 ? '1 pergunta encontrada.' : total + ' perguntas encontradas.';
+    }
+    search.hidden = false;
+    field.addEventListener('input',filter);
+    clear.addEventListener('click', () => {field.value = ''; filter(); field.focus()});
+    window.addEventListener('pageshow', filter);
+    filter();
+  }
+
+  // Ao abrir um item mais abaixo, compensar a altura do item recolhido.
+  document.querySelectorAll('details[name]').forEach(card => {
+    card.addEventListener('toggle',()=>{
+      if (card.open && card.contains(document.activeElement) &&
+        card.getBoundingClientRect().top < siteHeader.offsetHeight)
+        card.scrollIntoView({block:'start',behavior:'instant'});
+    });
+  });
+  const cover = document.querySelector('.hero-section');
+  const fine = matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)');
+  cover?.addEventListener('pointermove', event => {
+    if (!fine.matches) return;
+    cover.style.setProperty('--tx', ((event.clientX / innerWidth - .5) * 15) + 'px');
+    cover.style.setProperty('--ty', ((event.clientY / innerHeight - .5) * 11) + 'px');
+  },{passive:true});
 })();

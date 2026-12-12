@@ -30,7 +30,7 @@
   const model = grid.querySelector('.review');
   model.remove();
 
-  reviews.forEach(({ comment, stars, platform }, index) => {
+  const cards = reviews.map(({ comment, stars, platform }) => {
     const item = model.cloneNode(true);
     if (comment.length > 300) item.classList.add('review-long');
     item.querySelector('blockquote').textContent = comment;
@@ -38,23 +38,56 @@
     const rating = item.querySelector('.review-rating');
     rating.setAttribute('aria-label', `${stars} de 5 estrelas`);
     rating.textContent = '★'.repeat(stars);
-    (index < 2 ? grid : more).append(item);
+    return {item, platform};
   });
 
-  if (!more.childElementCount) {
+  const filters = section.querySelector('.review-filters');
+  const platforms = [...new Set(reviews.map(r => r.platform))];
+  const label = toggle.querySelector('span');
+  function render(platform) {
+    grid.replaceChildren();
+    more.replaceChildren();
+    more.hidden = true;
+    toggle.setAttribute('aria-expanded','false');
+    label.textContent = 'Ver mais avaliações';
+    const items = cards.filter(card => !platform || platform === card.platform);
+    items.forEach(({item}, i) => {
+      item.removeAttribute('tabindex');
+      if (i === 2) item.tabIndex = -1;
+      (i < 2 ? grid : more).append(item);
+    });
+    toggle.hidden = items.length <= 2;
+    for (const btn of filters.children) btn.setAttribute('aria-pressed', String(btn.value === platform));
+  }
+
+  if (platforms.length > 1) {
+    for (const platform of ['', ...platforms]) {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.value = platform;
+      option.textContent = platform || 'Todas';
+      option.addEventListener('click', () => {
+        if (option.getAttribute('aria-pressed') !== 'true') render(platform);
+      });
+      filters.append(option);
+    }
+  } else {
+    filters.hidden = true;
+    section.querySelector('.eyebrow').textContent = platforms[0];
+  }
+  render('');
+  if (cards.length <= 2) {
     toggle.remove();
     more.remove();
   } else {
-    const firstNew = more.firstElementChild;
-    firstNew.tabIndex = -1;
     toggle.addEventListener('click', () => {
       const expand = more.hidden;
       more.hidden = !expand;
       toggle.setAttribute('aria-expanded', String(expand));
-      toggle.querySelector('span').textContent = expand ? 'Ver menos avaliações' : 'Ver mais avaliações';
-      const target = expand ? firstNew : toggle;
-      target.focus({ preventScroll: true });
-      target.scrollIntoView({ block: expand ? 'start' : 'center', behavior: 'instant' });
+      label.textContent = expand ? 'Ver menos avaliações' : 'Ver mais avaliações';
+      const target = expand ? more.firstElementChild : toggle;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:expand?'start':'center',behavior:'instant'});
     });
   }
   template.replaceWith(section);

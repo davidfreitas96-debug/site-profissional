@@ -1,3 +1,4 @@
+@import url("fontes.css");
 /*
   Arquivo de estilos para o site de David F. Santos
 
@@ -63,7 +64,7 @@ html.initial-anchor {
 }
 
 body {
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   background:
     radial-gradient(circle at 14% 7%, rgba(184, 148, 93, 0.09), transparent 25rem),
     radial-gradient(circle at 88% 18%, rgba(244, 241, 234, 0.045), transparent 22rem),
@@ -78,265 +79,6 @@ body {
 }
 body.menu-open {
   overflow: hidden;
-}
-
-/* Abertura da página inicial. O diálogo permanece fechado sem JavaScript. */
-.site-splash:not([open]) {
-  display: none;
-}
-
-html:has(.site-splash[open]) {
-  overflow: hidden;
-}
-
-.site-splash::backdrop {
-  background: transparent;
-}
-
-@property --portal-radius {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 0%;
-}
-
-.site-splash[open] {
-  --splash-time: 2000ms;
-  --splash-ease: cubic-bezier(0.22, 0.8, 0.25, 1);
-  animation: splash-exit var(--splash-time) ease-in-out both;
-  background:
-    radial-gradient(ellipse at 8% 12%, rgba(100, 27, 42, 0.32), transparent 49%),
-    radial-gradient(ellipse at 92% 82%, rgba(18, 62, 70, 0.43), transparent 54%),
-    linear-gradient(122deg, #100a0e, var(--color-black) 48%, #07141c);
-  border: 0;
-  color: var(--color-warm-white);
-  display: grid;
-  grid-template-rows: 1fr auto 1fr;
-  height: 100%;
-  height: 100dvh;
-  inset: 0;
-  justify-items: center;
-  margin: 0;
-  mask-image: radial-gradient(circle farthest-corner at center,
-    transparent calc(var(--portal-radius) - 20%), #000 var(--portal-radius));
-  max-height: none;
-  max-width: none;
-  outline: none;
-  overflow: clip;
-  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-           max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  position: fixed;
-  width: 100%;
-}
-
-/* Borda de luz da passagem. O conteúdo real já está por trás do diálogo. */
-.site-splash[open]::after {
-  background: radial-gradient(circle farthest-corner at center,
-    transparent calc(var(--portal-radius) - 14%),
-    rgba(255, 230, 179, .15) calc(var(--portal-radius) - 8.3%),
-    rgba(255, 230, 179, .52) calc(var(--portal-radius) - 8%),
-    rgba(188, 161, 108, .09) calc(var(--portal-radius) - 7.5%),
-    transparent calc(var(--portal-radius) - 1%));
-  content: '';
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-}
-
-.splash-threads {
-  height: 100%;
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-  width: 100%;
-}
-
-.splash-brand {
-  align-items: center;
-  animation: splash-brand var(--splash-time) ease-in-out both;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(1.6rem, 4.1vh, 2.6rem);
-  grid-row: 2;
-  max-width: 100%;
-  position: relative;
-  text-align: center;
-}
-
-.splash-scene {
-  aspect-ratio: 1;
-  flex: none;
-  perspective: 750px;
-  position: relative;
-  width: min(46vw, 30vh, 12rem);
-}
-
-.splash-scene::before {
-  animation: splash-light var(--splash-time) ease-in-out both;
-  background: radial-gradient(closest-side, rgba(214, 173, 94, 0.19), rgba(157, 131, 84, 0.06) 48%, transparent);
-  content: '';
-  inset: -37%;
-  pointer-events: none;
-  position: absolute;
-}
-
-.splash-emblem {
-  animation: splash-turn var(--splash-time) cubic-bezier(.44,.06,.21,1) both;
-  inset: 0;
-  position: absolute;
-  transform-style: preserve-3d;
-}
-
-.splash-emblem picture,
-.splash-emblem img {
-  display: block;
-  height: 100%;
-  width: 100%;
-}
-
-.splash-emblem picture {
-  transform: translateZ(0);
-}
-
-@supports (mask-image: url("images/logo-icon.png")) {
-  .splash-edge,
-  .splash-emblem::after {
-    inset: 0;
-    mask: url("images/logo-icon.png") center / contain no-repeat;
-    position: absolute;
-  }
-
-  .splash-edge {
-    animation: splash-edge var(--splash-time) ease-in-out both;
-    background: linear-gradient(152deg, #664324 10%, #fce4a9 31%, #986128 54%, #dfc187 76%, #593514);
-    transform: translateZ(var(--depth));
-  }
-
-  .splash-emblem::after {
-    animation: splash-glint var(--splash-time) ease-in-out both;
-    background: linear-gradient(110deg, transparent 38%, #f6d49559 47%, #fff6dcad 50%, transparent 55%) 100% 0 / 350% 100%;
-    content: '';
-    transform: translateZ(0.2px);
-  }
-}
-
-.splash-signature {
-  min-width: 0;
-  width: fit-content;
-}
-
-.splash-name {
-  animation: splash-ink var(--splash-time) cubic-bezier(.38,.07,.21,1) both;
-  color: var(--color-warm-white);
-  font: 400 min(12.2vw, 4.2rem)/1.24 'Great Vibes', Georgia, serif;
-  margin: 0;
-  white-space: nowrap;
-}
-
-.splash-name span,
-.splash-role span {
-  color: #d6b778;
-}
-
-.splash-role {
-  align-items: center;
-  animation: splash-caption var(--splash-time) var(--splash-ease) both;
-  color: var(--color-soft-white);
-  display: flex;
-  font-size: clamp(0.64rem, 2.8vw, 0.82rem);
-  gap: 0.85em;
-  justify-content: center;
-  letter-spacing: 0.19em;
-  margin: 0.45rem auto 0;
-  text-transform: uppercase;
-  white-space: nowrap;
-  width: 94%;
-}
-
-.splash-role::before,
-.splash-role::after {
-  background: linear-gradient(90deg, transparent, var(--color-champagne));
-  content: '';
-  flex: 1;
-  height: 1px;
-}
-
-.splash-role::after {
-  transform: rotate(180deg);
-}
-
-.reviews-toggle svg,
-.review figcaption svg {
-  fill: none;
-  stroke: var(--color-champagne);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.5;
-  width: 1.2rem;
-}
-
-@media (min-aspect-ratio: 6/5), (max-height: 480px) and (min-width: 440px) {
-  .splash-brand {
-    flex-direction: row;
-    gap: min(2.5vw, 2rem);
-  }
-
-  .splash-scene {
-    width: min(24vw, 44vh, 13.5rem);
-  }
-
-  .splash-name {
-    font-size: min(8vw, 13vh, 5.65rem);
-  }
-
-  .splash-role {
-    font-size: clamp(0.63rem, 1.5vw, 0.94rem);
-    letter-spacing: min(0.32em, 0.35vw);
-  }
-}
-
-/* A entrada da marca e a assinatura se sobrepõem. A saída ocupa os 600 ms finais. */
-@keyframes splash-exit {
-  0%, 70% { --portal-radius: 0%; opacity: 1; }
-  100% { --portal-radius: 122%; opacity: 0; }
-}
-
-@keyframes splash-brand {
-  0% { opacity: 0.16; }
-  16%, 65% { opacity: 1; transform: scale(1); }
-  78%, 100% { opacity: 0; transform: scale(1.14); }
-}
-
-@keyframes splash-turn {
-  0% { transform: translateZ(-165px) rotateY(-68deg) rotateX(10deg); }
-  45% { transform: translateZ(6px) rotateY(2deg) rotateX(0); }
-  66%, 100% { transform: translateZ(0) rotateY(0) rotateX(0); }
-}
-
-@keyframes splash-edge {
-  0%, 27% { opacity: 1; }
-  42%, 100% { opacity: 0; }
-}
-
-@keyframes splash-glint {
-  0%, 13% { background-position: 100% 0; }
-  50%, 100% { background-position: 0 0; }
-}
-
-@keyframes splash-light {
-  0% { opacity: 0; transform: scale(0.6); }
-  32% { opacity: 1; }
-  70%, 100% { opacity: 0.55; transform: scale(1.1); }
-}
-
-@keyframes splash-ink {
-  0%, 13% { clip-path: inset(-25% 110% -25% -10%); opacity: 0; }
-  28% { opacity: 1; }
-  50%, 100% { clip-path: inset(-25% -10%); opacity: 1; }
-}
-
-@keyframes splash-caption {
-  0%, 29% { opacity: 0; transform: translateY(0.4rem); }
-  50%, 100% { opacity: 1; transform: translateY(0); }
 }
 
 body::before,
@@ -387,7 +129,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-weight: 600;
   margin-bottom: 0.5rem;
   color: var(--color-light);
@@ -926,7 +668,7 @@ picture {
 }
 .hero-text .hero-subtitle {
   color: var(--color-light);
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: clamp(1.26rem, 2.1vw, 1.55rem);
   line-height: 1.32;
   margin-bottom: 1rem;
@@ -1096,7 +838,7 @@ picture {
   align-items: center;
   color: var(--color-light);
   display: flex;
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: 1.08rem;
   font-weight: 600;
   gap: 0.65rem;
@@ -2192,7 +1934,7 @@ picture {
   border-radius: 50%;
   color: var(--color-gold);
   display: inline-flex;
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: 1.5rem;
   height: 54px;
   justify-content: center;
@@ -2312,7 +2054,7 @@ picture {
   text-transform: uppercase;
 }
 .privacy-content h1 {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: clamp(2.1rem, 6vw, 3.5rem);
   line-height: 1.12;
   margin-bottom: 1.25rem;
@@ -2358,7 +2100,7 @@ picture {
 }
 .privacy-content h2 {
   color: var(--color-light);
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: 1.35rem;
   margin-bottom: 0.65rem;
 }
@@ -2492,7 +2234,7 @@ picture {
 }
 .footer-network-heading {
   color: var(--color-light);
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -2691,7 +2433,7 @@ h6 {
 
 .content-subtitle {
   color: var(--color-champagne);
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 0.77rem;
   font-weight: 600;
   letter-spacing: 0.15em;
@@ -3254,7 +2996,7 @@ textarea:focus-visible,
 .service-card::before {
   color: rgba(188, 161, 108, 0.72);
   content: '0' counter(service);
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: 0.82rem;
   letter-spacing: 0.12em;
   position: absolute;
@@ -3356,7 +3098,7 @@ textarea:focus-visible,
   border: 1px solid var(--border-subtle);
   color: var(--color-soft-white);
   display: flex;
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: clamp(1.15rem, 2vw, 1.5rem);
   line-height: 1.45;
   min-height: 10rem;
@@ -3458,14 +3200,14 @@ textarea:focus-visible,
 
 .review-rating {
   color: var(--color-champagne);
-  font: 1.05rem/1 'Open Sans', sans-serif;
+  font: 1.05rem/1 'Inter', sans-serif;
   letter-spacing: 0.13em;
   margin-left: auto;
 }
 
 .review blockquote {
   color: var(--color-warm-white);
-  font: 600 clamp(1.125rem, 1.6vw, 1.42rem)/1.55 'Playfair Display', Georgia, serif;
+  font: 600 clamp(1.125rem, 1.6vw, 1.42rem)/1.55 'Cormorant Garamond', Georgia, serif;
   max-width: 56ch;
   text-wrap: pretty;
   white-space: pre-wrap;
@@ -3573,7 +3315,7 @@ textarea:focus-visible,
   color: var(--color-champagne);
   content: '';
   display: flex;
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   height: 44px;
   justify-content: center;
   left: 0;
@@ -3586,7 +3328,7 @@ textarea:focus-visible,
 .how-list li::after {
   color: var(--color-champagne);
   content: counter(how);
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: 0.9rem;
   left: 22px;
   line-height: 1;
@@ -3779,7 +3521,7 @@ textarea:focus-visible,
 .faq-question {
   gap: 1rem;
   color: var(--color-warm-white);
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: clamp(1.12rem, 2vw, 1.45rem);
   font-weight: 600;
   min-height: 72px;
@@ -3793,7 +3535,7 @@ textarea:focus-visible,
   border: 1px solid var(--border-accent);
   color: var(--color-champagne);
   display: flex;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 1.15rem;
   height: 34px;
   justify-content: center;
@@ -4062,7 +3804,7 @@ textarea:focus-visible,
 
 .footer-heading {
   color: var(--color-champagne);
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -4128,7 +3870,7 @@ textarea:focus-visible,
   }
 
   html.js .navigation a {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Cormorant Garamond', serif;
     font-size: clamp(1.4rem, 5vw, 2.2rem);
     letter-spacing: -0.02em;
     line-height: 1.18;
@@ -4139,7 +3881,7 @@ textarea:focus-visible,
 
   html.js .navigation .nav-portal-link {
     border: 1px solid var(--border-accent);
-    font-family: 'Open Sans', sans-serif;
+    font-family: 'Inter', sans-serif;
     font-size: 0.9rem;
     letter-spacing: 0.08em;
     padding: 0.7rem 0.9rem;
@@ -4678,3 +4420,5 @@ textarea:focus-visible,
   text-align-last: left;
   text-justify: inter-word;
 }
+
+img[src$="simbolo-david.svg"] { object-fit: contain; }

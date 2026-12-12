@@ -7,6 +7,8 @@ Consulta de licença realizada em 16 de julho de 2026.
 | Arquivo local | Descrição | Origem e autorização |
 | --- | --- | --- |
 | `images/imagem-agradecimento-david-santos.webp` | Identidade visual de David F. Santos com símbolo da marca, nome e registro profissional | Arquivo fornecido diretamente pelo responsável pelo site nesta atualização. Conversão técnica de PNG para WebP, sem regeneração, alteração de conteúdo ou filtro criativo. |
+| `images/identidade.png` | Arte, assinatura e texturas da marca | Original fornecido pelo responsável pelo site. |
+| `images/simbolo-david.svg` | Símbolo vetorial transparente | Traçado para o site com base nas duas artes fornecidas pelo responsável. |
 
 ## Fotografias do Espaço do Paciente
 

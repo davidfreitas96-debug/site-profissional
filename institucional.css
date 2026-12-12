@@ -1,0 +1,23 @@
+/* Leitura e retorno ao site institucional */
+.privacy-body,.thanks-body {font-family:Inter,Arial,sans-serif;background:#0d1117;color:#f5f0e8}
+.privacy-header,.privacy-footer {background:#0b0c10;border-color:#d4b38247}
+.privacy-body::after,.thanks-body::after {display:none}
+.privacy-body::before,.thanks-body::before {background:url(images/identidade.png) top center / 100% 100svh no-repeat;opacity:.85;mask-image:linear-gradient(90deg,#000,transparent 16%,transparent 93%,#000),linear-gradient(to bottom,#000,transparent 16%);pointer-events:none}
+.privacy-content h1,.thanks-content h1,.privacy-content h2 {font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:-.03em;line-height:1.06}
+.privacy-content h1,.thanks-content h1 {font-size:clamp(2.6rem,5.8vw,5rem)}
+.privacy-content h2 {font-size:clamp(1.85rem,3vw,2.45rem);color:#e4c290}
+.privacy-content section>p,.privacy-body .privacy-intro,.thanks-body .thanks-content p {text-align:left;line-height:1.79}
+.privacy-content section {scroll-margin-top:7rem}
+.privacy-content a,.thanks-content a:not(.btn) {text-decoration:underline;text-underline-offset:.22rem}
+.privacy-body a:focus-visible,.thanks-body a:focus-visible {outline:2px solid #edcc97;outline-offset:5px}
+.thanks-actions .btn {border-radius:6px;text-transform:none;font-size:.95rem;letter-spacing:0}
+.thanks-actions .btn-primary {background:#e5be91;color:#1e1412}
+@media(max-width:500px){
+  .privacy-header .container {gap:.75rem}
+  .privacy-body .container, .thanks-body .container {width:calc(100% - 2.5rem)}
+  .privacy-body .privacy-content .privacy-intro, .privacy-body .privacy-content section > p,
+  .thanks-body .thanks-content > p:not([class]) {text-align:left;hyphens:none}
+  .privacy-header .privacy-back {font-size:.75rem;line-height:1.35;text-align:center}
+  .privacy-brand {min-width:0}
+  .privacy-content {overflow-wrap:anywhere}
+}

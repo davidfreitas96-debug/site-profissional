@@ -3,14 +3,6 @@
   'use strict';
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const intro = document.querySelector('.portal-intro');
-  if (intro) {
-    const closeIntro = () => {
-      intro.classList.add('is-exiting');
-      window.setTimeout(() => intro.remove(), reducedMotion ? 0 : 380);
-    };
-    window.setTimeout(closeIntro, reducedMotion ? 0 : 1800);
-  }
 
   const revealTargets = document.querySelectorAll('[data-portal-reveal]');
   if (!reducedMotion && 'IntersectionObserver' in window) {
@@ -40,6 +32,27 @@
   document.querySelectorAll('[data-portal-nav]').forEach((link) => {
     if (link.dataset.portalNav === current) link.setAttribute('aria-current', 'page');
   });
+
+  const more = document.querySelector('.portal-more');
+  if (more) {
+    const summary = more.querySelector('summary');
+    const route = (path) => path.replace(/\/index\.html$/, '/');
+    more.querySelectorAll('a').forEach((link) => {
+      if (route(link.pathname) !== route(location.pathname)) return;
+      document.querySelector('.portal-desktop-nav [aria-current]')?.removeAttribute('aria-current');
+      link.setAttribute('aria-current', 'page');
+    });
+    const closeOutside = (event) => {
+      if (more.open && !more.contains(event.target)) more.open = false;
+    };
+    document.addEventListener('click', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    more.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !more.open) return;
+      more.open = false;
+      summary.focus();
+    });
+  }
 
   document.querySelectorAll('[data-local-search]').forEach((panel) => {
     const input = panel.querySelector('[data-search-input]');
@@ -73,6 +86,26 @@
     });
     update();
   });
+
+  // Em telas estreitas o foco no campo pode deixar a nova pergunta acima do cabeçalho.
+  const workspace = document.querySelector('[data-tool-workspace]');
+  if (workspace) {
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('[data-start-tool], [data-tool-back], [data-tool-next], [data-tool-skip], [data-tool-exit]')) return;
+      if (workspace.hidden) {
+        document.activeElement?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+        return;
+      }
+      const question = workspace.querySelector('[data-tool-question-area]');
+      const stage = question.hidden ? workspace.querySelector('[data-tool-summary]') : question;
+      const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+      const bottom = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0;
+      const field = stage.querySelector('textarea, input');
+      const fits = field && field.getBoundingClientRect().bottom - workspace.getBoundingClientRect().top < innerHeight - top - bottom;
+      const target = fits ? workspace : stage;
+      target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+  }
 
   document.querySelectorAll('[data-copy-value]').forEach((button) => {
     button.addEventListener('click', async () => {

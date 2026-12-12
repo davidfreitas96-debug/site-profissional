@@ -31,7 +31,7 @@ jobs:
       - name: Preparar páginas e recursos públicos
         run: |
           mkdir -p "$RUNNER_TEMP/site"
-          git archive --format=tar HEAD -- '*.html' '*.css' '*.js' 'CNAME' 'robots.txt' 'sitemap.xml' 'images' 'materiais' ':!auditorias' ':!*.md' ':!.github' | tar -xf - -C "$RUNNER_TEMP/site"
+          git archive --format=tar HEAD -- '*.html' '*.css' '*.js' 'CNAME' 'robots.txt' 'sitemap.xml' 'fonts' 'images' 'materiais' ':!auditorias' ':!*.md' ':!.github' | tar -xf - -C "$RUNNER_TEMP/site"
 
       - name: Incluir apenas avaliações aprovadas na cópia de publicação
         working-directory: ${{ runner.temp }}/site
