@@ -1,4 +1,13 @@
 (() => {
+  document.documentElement.classList.add('js');
+  // Abrir links diretos na seção pedida sem percorrer toda a página.
+  if (location.hash) {
+    const root = document.documentElement;
+    root.classList.add('initial-anchor');
+    window.addEventListener('pageshow', () => {
+      requestAnimationFrame(() => root.classList.remove('initial-anchor'));
+    }, { once: true });
+  }
   const navToggle = document.getElementById('navToggle');
   const navigation = document.getElementById('navigation');
   const logoLink = document.querySelector('.logo-area');
@@ -105,6 +114,20 @@
     };
     updateHeaderState();
     window.addEventListener('scroll', updateHeaderState, { passive: true });
+  }
+
+  // O atalho fixo não deve cobrir comentários nem o aviso de urgência.
+  const floatingContact = document.querySelector('.whatsapp-float');
+  if (floatingContact && 'IntersectionObserver' in window) {
+    const visible = new Set();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      floatingContact.classList.toggle('is-obstructing', visible.size > 0);
+    });
+    document.querySelectorAll('#avaliacoes, .emergency-notice').forEach(el => observer.observe(el));
   }
 
   const year = document.getElementById('current-year');

@@ -1,50 +1,135 @@
 (() => {
-  const root = document.documentElement;
-  const splash = document.querySelector('.site-splash');
+  const splash = document.querySelector('dialog.site-splash');
+  if (!splash?.showModal) return;
 
-  if (!splash || !root.classList.contains('splash-enabled')) {
-    splash?.remove();
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const logo = splash.querySelector('img');
+  const key = 'dfs-splash-seen';
+
+  // Entradas por âncora e recargas também contam como visita à página inicial.
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, 'true');
+  } catch {
+    // Sem armazenamento, priorizar o acesso direto em vez de repetir a abertura.
     return;
   }
+  if (location.hash || motion.matches || !logo) return;
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const startedAt = performance.now();
-  const visibleTime = 2000;
-  const exitTime = reducedMotion ? 0 : 300;
-  let exitStarted = false;
+  const events = new AbortController();
+  const options = { signal: events.signal };
+  let frame;
 
-  try {
-    sessionStorage.setItem('dfs-splash-seen', 'true');
-  } catch (error) {
-    // O temporizador não depende da disponibilidade do armazenamento.
+  function finish() {
+    if (events.signal.aborted) return;
+    events.abort();
+    cancelAnimationFrame(frame);
+    if (splash.open) splash.close();
   }
 
-  const removeSplash = () => {
-    splash.remove();
-    root.classList.remove('splash-enabled');
-  };
+  // Os fios da arte original formam duas superfícies torcidas nos cantos.
+  // A câmera permanece fixa. A profundidade varia ao longo de cada fio.
+  function drawThreads(timeline) {
+    const canvas = splash.querySelector('canvas');
+    const ctx = canvas?.getContext('2d');
+    if (!ctx) return;
+    const duration = timeline.effect.getComputedTiming().duration;
+    let width, height;
 
-  const startExit = () => {
-    if (exitStarted) {
-      return;
+    function resize() {
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(1800000 / (width * height)));
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     }
 
-    exitStarted = true;
-    splash.classList.add('is-exiting');
-    window.setTimeout(removeSplash, exitTime);
-  };
-
-  const scheduleExit = () => {
-    const elapsed = performance.now() - startedAt;
-    const remainingTime = Math.max(0, visibleTime - elapsed);
-    window.setTimeout(startExit, remainingTime);
-  };
-
-  scheduleExit();
-
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted) {
-      removeSplash();
+    function ribbon(time, opposite) {
+      const scale = Math.min(width, height);
+      const phase = 0.46 * (1 - time) ** 3 - time * 0.42 + (opposite ? 0.38 : 0);
+      const lift = 0.22 * (1 - time) ** 5 + Math.max(0, time - 0.65) ** 2 * 2;
+      const color = ctx.createLinearGradient(0, 0, width * 0.85, 0);
+      color.addColorStop(0, '#b88b50');
+      color.addColorStop(0.25, '#ffe1a2');
+      color.addColorStop(0.52, opposite ? '#8cc0ba' : '#c78a70');
+      color.addColorStop(1, 'transparent');
+      ctx.strokeStyle = color;
+      ctx.fillStyle = '#ffe3a8';
+      for (let line = 0; line <= 30; line++) {
+        const offset = line / 30 - 0.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const u = i / 80 - 0.16;
+          const twist = 6.6 * u + phase * 1.8;
+          const z = offset * Math.sin(twist) * 0.32;
+          const perspective = 1 / (1 - z);
+          const curve = 0.33 - 0.53 * u - 0.075 * Math.sin(u * 7 + phase);
+          const x = width * (0.5 + (u - 0.5) * perspective);
+          const y = height * (curve - lift) + scale * offset * 0.34 * Math.cos(twist) * perspective;
+          ctx.lineTo(x, y);
+          if (line % 6 === 0 && i === 21 + (line * 7) % 36) {
+            ctx.globalAlpha = 0.72;
+            ctx.fillRect(x - 1, y - 1, 2, 2);
+          }
+        }
+        ctx.globalAlpha = line % 10 === 0 ? 0.78 : 0.15 + 0.24 * (offset + 0.5);
+        ctx.lineWidth = line % 10 === 0 ? 1 : 0.65;
+        ctx.stroke();
+      }
     }
-  });
+
+    function draw() {
+      if (!splash.open) return;
+      const time = timeline.currentTime / duration;
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      ribbon(time, false);
+      ctx.translate(width, height);
+      ctx.rotate(Math.PI);
+      ribbon(time, true);
+      ctx.restore();
+      if (time < 1) frame = requestAnimationFrame(draw);
+    }
+
+    resize();
+    window.addEventListener('resize', resize, options);
+    draw();
+  }
+
+  function start() {
+    if (location.hash || motion.matches || document.hidden || window.scrollY ||
+        document.activeElement !== document.body || (logo.complete && !logo.naturalWidth)) return;
+
+    splash.addEventListener('close', finish, options);
+    logo.addEventListener('error', finish, options);
+    motion.addEventListener('change', finish, options);
+    window.addEventListener('pagehide', finish, options);
+    window.addEventListener('hashchange', finish, options);
+    document.addEventListener('visibilitychange', finish, options);
+
+    // A linha do tempo do navegador começa no primeiro quadro renderizado.
+    // Encerrar também em caso de cancelamento, sem um segundo relógio em JS.
+    try {
+      // Faces da borda dourada atrás da imagem original, separadas no eixo Z.
+      const emblem = splash.querySelector('.splash-emblem');
+      if (CSS.supports('mask-image', 'url("images/logo-icon.png")')) {
+        for (let i = 1; i <= 8; i++) {
+          const edge = document.createElement('span');
+          edge.className = 'splash-edge';
+          edge.style.setProperty('--depth', `-${i}px`);
+          emblem.prepend(edge);
+        }
+      }
+      splash.showModal();
+      const timeline = splash.getAnimations().find(a => a.animationName === 'splash-exit');
+      if (!timeline) return finish();
+      timeline.finished.then(finish, finish);
+      drawThreads(timeline);
+    } catch {
+      finish();
+    }
+  }
+
+  requestAnimationFrame(start);
 })();

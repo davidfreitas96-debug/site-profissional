@@ -58,6 +58,10 @@ html {
   scroll-padding-top: 78px;
 }
 
+html.initial-anchor {
+  scroll-behavior: auto;
+}
+
 body {
   font-family: 'Open Sans', sans-serif;
   background:
@@ -76,205 +80,263 @@ body.menu-open {
   overflow: hidden;
 }
 
-html.splash-enabled,
-html.splash-enabled body {
-  overflow: hidden;
-}
-
-.site-splash {
+/* Abertura da página inicial. O diálogo permanece fechado sem JavaScript. */
+.site-splash:not([open]) {
   display: none;
 }
 
-html.splash-enabled .site-splash {
-  align-items: center;
-  background:
-    radial-gradient(circle at 50% 43%, rgba(211, 174, 111, 0.13), transparent 12rem),
-    radial-gradient(circle at 50% 50%, rgba(244, 241, 234, 0.025), transparent 30rem),
-    linear-gradient(145deg, #020202, #111111 52%, #050505);
-  contain: paint;
-  display: flex;
-  inset: 0;
-  isolation: isolate;
-  justify-content: center;
-  min-height: 100svh;
-  opacity: 1;
+html:has(.site-splash[open]) {
   overflow: hidden;
-  padding:
-    max(1.5rem, env(safe-area-inset-top))
-    max(1.25rem, env(safe-area-inset-right))
-    max(1.5rem, env(safe-area-inset-bottom))
-    max(1.25rem, env(safe-area-inset-left));
-  position: fixed;
-  transform: scale(1);
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0.3s ease;
-  visibility: visible;
-  will-change: opacity, transform;
-  z-index: 9999;
 }
 
-html.splash-enabled .site-splash::before,
-html.splash-enabled .site-splash::after {
+.site-splash::backdrop {
+  background: transparent;
+}
+
+@property --portal-radius {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+.site-splash[open] {
+  --splash-time: 2000ms;
+  --splash-ease: cubic-bezier(0.22, 0.8, 0.25, 1);
+  animation: splash-exit var(--splash-time) ease-in-out both;
+  background:
+    radial-gradient(ellipse at 8% 12%, rgba(100, 27, 42, 0.32), transparent 49%),
+    radial-gradient(ellipse at 92% 82%, rgba(18, 62, 70, 0.43), transparent 54%),
+    linear-gradient(122deg, #100a0e, var(--color-black) 48%, #07141c);
+  border: 0;
+  color: var(--color-warm-white);
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  height: 100%;
+  height: 100dvh;
+  inset: 0;
+  justify-items: center;
+  margin: 0;
+  mask-image: radial-gradient(circle farthest-corner at center,
+    transparent calc(var(--portal-radius) - 20%), #000 var(--portal-radius));
+  max-height: none;
+  max-width: none;
+  outline: none;
+  overflow: clip;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+           max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  position: fixed;
+  width: 100%;
+}
+
+/* Borda de luz da passagem. O conteúdo real já está por trás do diálogo. */
+.site-splash[open]::after {
+  background: radial-gradient(circle farthest-corner at center,
+    transparent calc(var(--portal-radius) - 14%),
+    rgba(255, 230, 179, .15) calc(var(--portal-radius) - 8.3%),
+    rgba(255, 230, 179, .52) calc(var(--portal-radius) - 8%),
+    rgba(188, 161, 108, .09) calc(var(--portal-radius) - 7.5%),
+    transparent calc(var(--portal-radius) - 1%));
   content: '';
+  inset: 0;
   pointer-events: none;
   position: absolute;
 }
 
-html.splash-enabled .site-splash::before {
-  background:
-    linear-gradient(112deg, transparent 14%, rgba(184, 148, 93, 0.08) 48%, transparent 76%),
-    radial-gradient(ellipse at center, transparent 43%, rgba(184, 148, 93, 0.13) 43.3%, transparent 43.8%),
-    radial-gradient(ellipse at center, transparent 58%, rgba(244, 241, 234, 0.045) 58.2%, transparent 58.7%);
-  height: min(118vw, 720px);
-  left: 50%;
-  opacity: 0.9;
-  top: 47%;
-  transform: translate(-50%, -50%) rotate(-8deg);
-  width: min(118vw, 720px);
-  z-index: -1;
-}
-
-html.splash-enabled .site-splash::after {
-  background:
-    radial-gradient(circle at 18% 25%, rgba(184, 148, 93, 0.34) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 72% 68%, rgba(244, 241, 234, 0.15) 0 1px, transparent 1.6px),
-    radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.58) 100%);
-  background-size: 64px 64px, 94px 94px, 100% 100%;
+.splash-threads {
+  height: 100%;
   inset: 0;
-  opacity: 0.5;
-  z-index: -1;
-}
-
-html.splash-enabled .site-splash.is-exiting {
-  opacity: 0;
-  transform: scale(1.025);
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
 }
 
 .splash-brand {
   align-items: center;
+  animation: splash-brand var(--splash-time) ease-in-out both;
   display: flex;
   flex-direction: column;
+  gap: clamp(1.6rem, 4.1vh, 2.6rem);
+  grid-row: 2;
   max-width: 100%;
-  padding: clamp(1rem, 4vw, 2rem);
   position: relative;
   text-align: center;
-  transition:
-    opacity 0.28s ease,
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  width: min(100%, 430px);
-  z-index: 1;
 }
 
-.site-splash.is-exiting .splash-brand {
-  opacity: 0;
-  transform: translateY(-5px) scale(1.035);
-}
-
-.splash-brand picture {
-  align-items: center;
+.splash-scene {
   aspect-ratio: 1;
-  display: flex;
-  justify-content: center;
-  margin-bottom: clamp(0.8rem, 3vh, 1.2rem);
+  flex: none;
+  perspective: 750px;
   position: relative;
-  width: clamp(166px, 48vw, 220px);
+  width: min(46vw, 30vh, 12rem);
 }
 
-.splash-brand picture::before,
-.splash-brand picture::after {
-  border-radius: 50%;
+.splash-scene::before {
+  animation: splash-light var(--splash-time) ease-in-out both;
+  background: radial-gradient(closest-side, rgba(214, 173, 94, 0.19), rgba(157, 131, 84, 0.06) 48%, transparent);
   content: '';
+  inset: -37%;
   pointer-events: none;
   position: absolute;
 }
 
-.splash-brand picture::before {
-  border:
-    1px solid rgba(184, 148, 93, 0.26);
-  border-bottom-color: rgba(184, 148, 93, 0.04);
-  border-left-color: rgba(244, 241, 234, 0.06);
+.splash-emblem {
+  animation: splash-turn var(--splash-time) cubic-bezier(.44,.06,.21,1) both;
   inset: 0;
-  transform: rotate(-18deg);
+  position: absolute;
+  transform-style: preserve-3d;
 }
 
-.splash-brand picture::after {
-  background:
-    radial-gradient(circle, rgba(184, 148, 93, 0.12), transparent 62%);
-  border: 1px solid rgba(244, 241, 234, 0.07);
-  box-shadow:
-    inset 0 0 34px rgba(184, 148, 93, 0.055),
-    0 0 38px rgba(184, 148, 93, 0.05);
-  inset: 14%;
+.splash-emblem picture,
+.splash-emblem img {
+  display: block;
+  height: 100%;
+  width: 100%;
 }
 
-.splash-brand img {
-  filter:
-    drop-shadow(0 0 12px rgba(244, 241, 234, 0.08))
-    drop-shadow(0 0 24px rgba(184, 148, 93, 0.18));
-  height: clamp(112px, 32vw, 154px);
-  object-fit: contain;
-  position: relative;
-  width: clamp(112px, 32vw, 154px);
-  z-index: 1;
+.splash-emblem picture {
+  transform: translateZ(0);
+}
+
+@supports (mask-image: url("images/logo-icon.png")) {
+  .splash-edge,
+  .splash-emblem::after {
+    inset: 0;
+    mask: url("images/logo-icon.png") center / contain no-repeat;
+    position: absolute;
+  }
+
+  .splash-edge {
+    animation: splash-edge var(--splash-time) ease-in-out both;
+    background: linear-gradient(152deg, #664324 10%, #fce4a9 31%, #986128 54%, #dfc187 76%, #593514);
+    transform: translateZ(var(--depth));
+  }
+
+  .splash-emblem::after {
+    animation: splash-glint var(--splash-time) ease-in-out both;
+    background: linear-gradient(110deg, transparent 38%, #f6d49559 47%, #fff6dcad 50%, transparent 55%) 100% 0 / 350% 100%;
+    content: '';
+    transform: translateZ(0.2px);
+  }
+}
+
+.splash-signature {
+  min-width: 0;
+  width: fit-content;
 }
 
 .splash-name {
-  color: var(--color-light);
-  font-family: 'Great Vibes', cursive;
-  font-size: clamp(2.25rem, 10vw, 3.35rem);
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  line-height: 1;
-  margin-bottom: 0.72rem;
-  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.45);
+  animation: splash-ink var(--splash-time) cubic-bezier(.38,.07,.21,1) both;
+  color: var(--color-warm-white);
+  font: 400 min(12.2vw, 4.2rem)/1.24 'Great Vibes', Georgia, serif;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.splash-name span,
+.splash-role span {
+  color: #d6b778;
 }
 
 .splash-role {
-  color: rgba(244, 241, 234, 0.76);
-  font-size: clamp(0.62rem, 2.75vw, 0.8rem);
-  letter-spacing: clamp(0.12em, 0.7vw, 0.19em);
-  margin: 0;
+  align-items: center;
+  animation: splash-caption var(--splash-time) var(--splash-ease) both;
+  color: var(--color-soft-white);
+  display: flex;
+  font-size: clamp(0.64rem, 2.8vw, 0.82rem);
+  gap: 0.85em;
+  justify-content: center;
+  letter-spacing: 0.19em;
+  margin: 0.45rem auto 0;
   text-transform: uppercase;
+  white-space: nowrap;
+  width: 94%;
 }
 
-.splash-line {
-  background:
-    linear-gradient(90deg, transparent, rgba(184, 148, 93, 0.82), transparent);
-  height: 1px;
-  margin-top: clamp(1rem, 3vh, 1.35rem);
-  overflow: hidden;
-  position: relative;
-  width: min(230px, 62vw);
-}
-
-.splash-line::after {
-  background:
-    linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.68), transparent);
+.splash-role::before,
+.splash-role::after {
+  background: linear-gradient(90deg, transparent, var(--color-champagne));
   content: '';
-  inset: 0;
-  position: absolute;
+  flex: 1;
+  height: 1px;
 }
 
-@media (max-width: 420px) {
-  html.splash-enabled .site-splash::before {
-    height: min(138vw, 540px);
-    width: min(138vw, 540px);
-  }
+.splash-role::after {
+  transform: rotate(180deg);
+}
 
+.reviews-toggle svg,
+.review figcaption svg {
+  fill: none;
+  stroke: var(--color-champagne);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  width: 1.2rem;
+}
+
+@media (min-aspect-ratio: 6/5), (max-height: 480px) and (min-width: 440px) {
   .splash-brand {
-    padding: 0.75rem;
+    flex-direction: row;
+    gap: min(2.5vw, 2rem);
   }
 
-  .splash-brand picture {
-    width: clamp(154px, 48vw, 184px);
+  .splash-scene {
+    width: min(24vw, 44vh, 13.5rem);
   }
 
-  .splash-brand img {
-    height: clamp(104px, 32vw, 126px);
-    width: clamp(104px, 32vw, 126px);
+  .splash-name {
+    font-size: min(8vw, 13vh, 5.65rem);
   }
+
+  .splash-role {
+    font-size: clamp(0.63rem, 1.5vw, 0.94rem);
+    letter-spacing: min(0.32em, 0.35vw);
+  }
+}
+
+/* A entrada da marca e a assinatura se sobrepõem. A saída ocupa os 600 ms finais. */
+@keyframes splash-exit {
+  0%, 70% { --portal-radius: 0%; opacity: 1; }
+  100% { --portal-radius: 122%; opacity: 0; }
+}
+
+@keyframes splash-brand {
+  0% { opacity: 0.16; }
+  16%, 65% { opacity: 1; transform: scale(1); }
+  78%, 100% { opacity: 0; transform: scale(1.14); }
+}
+
+@keyframes splash-turn {
+  0% { transform: translateZ(-165px) rotateY(-68deg) rotateX(10deg); }
+  45% { transform: translateZ(6px) rotateY(2deg) rotateX(0); }
+  66%, 100% { transform: translateZ(0) rotateY(0) rotateX(0); }
+}
+
+@keyframes splash-edge {
+  0%, 27% { opacity: 1; }
+  42%, 100% { opacity: 0; }
+}
+
+@keyframes splash-glint {
+  0%, 13% { background-position: 100% 0; }
+  50%, 100% { background-position: 0 0; }
+}
+
+@keyframes splash-light {
+  0% { opacity: 0; transform: scale(0.6); }
+  32% { opacity: 1; }
+  70%, 100% { opacity: 0.55; transform: scale(1.1); }
+}
+
+@keyframes splash-ink {
+  0%, 13% { clip-path: inset(-25% 110% -25% -10%); opacity: 0; }
+  28% { opacity: 1; }
+  50%, 100% { clip-path: inset(-25% -10%); opacity: 1; }
+}
+
+@keyframes splash-caption {
+  0%, 29% { opacity: 0; transform: translateY(0.4rem); }
+  50%, 100% { opacity: 1; transform: translateY(0); }
 }
 
 body::before,
@@ -600,6 +662,7 @@ picture {
 .nav-toggle {
   align-items: center;
   display: none;
+  flex-shrink: 0;
   flex-direction: column;
   width: 44px;
   height: 44px;
@@ -1899,33 +1962,6 @@ picture {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html.splash-enabled .site-splash::before {
-    animation: splash-portal-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .splash-brand picture {
-    animation: splash-emblem-in 0.74s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .splash-brand picture::before {
-    animation: splash-orbit 7s 0.75s linear infinite;
-  }
-  .splash-brand picture::after {
-    animation: splash-breathe 1.8s 0.65s ease-in-out infinite alternate;
-  }
-  .splash-brand img {
-    animation: splash-mark 1.55s 0.68s ease-in-out infinite alternate;
-  }
-  .splash-name {
-    animation: splash-copy-in 0.62s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .splash-role {
-    animation: splash-copy-in 0.62s 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .splash-line {
-    animation: splash-rule-in 0.7s 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .splash-line::after {
-    animation: splash-line 1.15s 0.72s ease-in-out infinite;
-  }
   .btn::after {
     transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -2004,94 +2040,6 @@ picture {
   }
   to {
     translate: -8px 6px;
-  }
-}
-
-@keyframes splash-portal-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(-12deg) scale(0.82);
-  }
-  to {
-    opacity: 0.9;
-    transform: translate(-50%, -50%) rotate(-8deg) scale(1);
-  }
-}
-
-@keyframes splash-emblem-in {
-  from {
-    opacity: 0;
-    transform: scale(0.84);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes splash-copy-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes splash-rule-in {
-  from {
-    opacity: 0;
-    transform: scaleX(0.28);
-  }
-  to {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-}
-
-@keyframes splash-orbit {
-  from {
-    transform: rotate(-18deg);
-  }
-  to {
-    transform: rotate(342deg);
-  }
-}
-
-@keyframes splash-breathe {
-  from {
-    opacity: 0.55;
-    transform: scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1.035);
-  }
-}
-
-@keyframes splash-mark {
-  from {
-    filter:
-      drop-shadow(0 0 10px rgba(244, 241, 234, 0.06))
-      drop-shadow(0 0 18px rgba(184, 148, 93, 0.12));
-    transform: scale(0.995);
-  }
-  to {
-    filter:
-      drop-shadow(0 0 14px rgba(244, 241, 234, 0.1))
-      drop-shadow(0 0 28px rgba(184, 148, 93, 0.27));
-    transform: scale(1.012);
-  }
-}
-
-@keyframes splash-line {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(110%);
   }
 }
 
@@ -2645,36 +2593,6 @@ picture {
   }
 }
 
-@media (max-height: 480px) and (orientation: landscape) {
-  html.splash-enabled .site-splash {
-    align-items: flex-start;
-    overflow-y: auto;
-    padding-bottom: 1rem;
-    padding-top: 1rem;
-  }
-
-  html.splash-enabled .splash-brand {
-    margin: auto;
-  }
-
-  html.splash-enabled .splash-brand picture {
-    margin-bottom: 0.35rem;
-    width: clamp(92px, 27vh, 130px);
-  }
-
-  html.splash-enabled .splash-name {
-    font-size: clamp(1.8rem, 10vh, 2.45rem);
-  }
-
-  html.splash-enabled .splash-role {
-    margin-top: 0.35rem;
-  }
-
-  html.splash-enabled .splash-line {
-    margin-top: 0.55rem;
-  }
-}
-
 /* ========================================================================== */
 /* Redesign editorial cinematográfico — julho de 2026                         */
 /* ========================================================================== */
@@ -3016,53 +2934,6 @@ textarea:focus-visible,
   background: rgba(13, 40, 53, 0.54);
   border-color: var(--color-champagne);
   color: var(--color-warm-white);
-}
-
-/* Splash */
-html.splash-enabled .site-splash {
-  background:
-    linear-gradient(90deg, rgba(68, 19, 29, 0.34), transparent 35%, transparent 66%, rgba(9, 27, 41, 0.62)),
-    radial-gradient(ellipse at 50% 44%, rgba(18, 62, 70, 0.24), transparent 19rem),
-    var(--color-black);
-}
-
-html.splash-enabled .site-splash::before {
-  background:
-    linear-gradient(90deg, transparent 14%, rgba(188, 161, 108, 0.3) 14.1% 14.2%, transparent 14.3% 84%, rgba(188, 161, 108, 0.16) 84.1% 84.2%, transparent 84.3%),
-    linear-gradient(153deg, transparent 42%, rgba(188, 161, 108, 0.16) 42.1% 42.2%, transparent 42.3%),
-    radial-gradient(ellipse at center, transparent 53%, rgba(188, 161, 108, 0.2) 53.2%, transparent 53.5%);
-  border-radius: 0;
-}
-
-html.splash-enabled .site-splash::after {
-  background:
-    linear-gradient(180deg, transparent 8%, rgba(241, 237, 229, 0.04) 8.1% 8.2%, transparent 8.3% 92%, rgba(100, 27, 42, 0.2)),
-    radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.65));
-  background-size: 100% 100%;
-}
-
-.splash-brand picture::before {
-  border-color: rgba(188, 161, 108, 0.28);
-  border-left-color: transparent;
-  border-radius: 0 50% 0 50%;
-}
-
-.splash-brand picture::after {
-  background: radial-gradient(circle, rgba(13, 40, 53, 0.36), transparent 66%);
-  border-color: rgba(241, 237, 229, 0.06);
-  border-radius: 50% 0 50% 0;
-}
-
-.splash-name {
-  color: var(--color-warm-white);
-}
-
-.splash-role {
-  color: var(--color-muted-text);
-}
-
-.splash-line {
-  background: linear-gradient(90deg, var(--color-wine), var(--color-champagne), var(--color-petrol));
 }
 
 /* Hero */
@@ -3531,6 +3402,125 @@ html.splash-enabled .site-splash::after {
 .disclaimer {
   font-size: 0.9rem;
   margin-top: 0.75rem;
+}
+
+/* Avaliações: leitura em ordem de publicação, sem truncar comentários. */
+.site-main > .reviews-section {
+  background:
+    radial-gradient(ellipse at 90% 86%, rgba(68, 19, 29, 0.22), transparent 32rem),
+    linear-gradient(115deg, var(--color-ink), var(--color-black));
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+.reviews-heading {
+  margin-bottom: clamp(1.6rem, 4vw, 3rem);
+}
+
+.reviews-heading .section-title {
+  margin-bottom: 0;
+}
+
+.reviews-grid:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+#more-reviews {
+  margin-top: clamp(1rem, 2vw, 1.75rem);
+}
+
+.review {
+  background: linear-gradient(135deg, rgba(13, 40, 53, 0.55), var(--color-graphite) 76%);
+  border-top: 1px solid var(--border-accent);
+  display: flex;
+  flex: 1 1 max(20rem, 40%);
+  flex-direction: column;
+  gap: clamp(1rem, 2vw, 1.6rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: clamp(1.25rem, 3.2vw, 2.5rem);
+  scroll-margin-top: 1rem;
+}
+
+.review-header,
+.review figcaption {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.review-quote {
+  fill: var(--color-aged-gold);
+  width: clamp(1.7rem, 2.5vw, 2.2rem);
+}
+
+.review-rating {
+  color: var(--color-champagne);
+  font: 1.05rem/1 'Open Sans', sans-serif;
+  letter-spacing: 0.13em;
+  margin-left: auto;
+}
+
+.review blockquote {
+  color: var(--color-warm-white);
+  font: 600 clamp(1.125rem, 1.6vw, 1.42rem)/1.55 'Playfair Display', Georgia, serif;
+  max-width: 56ch;
+  text-wrap: pretty;
+  white-space: pre-wrap;
+}
+
+.review-long {
+  flex-basis: 100%;
+}
+
+@media (min-width: 64rem) {
+  .review-long,
+  .review:only-child {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 4fr);
+  }
+
+  .review-long .review-header,
+  .review:only-child .review-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.5rem;
+    grid-row: span 2;
+  }
+
+  .review-long .review-quote,
+  .review:only-child .review-quote {
+    width: 3.6rem;
+  }
+
+  .review-long .review-rating,
+  .review:only-child .review-rating {
+    margin-left: 0;
+  }
+}
+
+.review figcaption {
+  border-top: 1px solid var(--border-subtle);
+  color: var(--color-soft-white);
+  font-size: 0.94rem;
+  font-weight: 600;
+  margin-top: auto;
+  padding-top: 1.1rem;
+}
+
+.reviews-toggle {
+  align-items: center;
+  display: flex;
+  font-family: inherit;
+  gap: 0.75rem;
+  justify-content: center;
+  margin: clamp(1.5rem, 3vw, 2.5rem) auto 0;
+}
+
+.reviews-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 
 .how-section {
@@ -4111,6 +4101,10 @@ html.splash-enabled .site-splash::after {
   color: var(--color-warm-white);
 }
 
+.whatsapp-float.is-obstructing:not(:focus) {
+  visibility: hidden;
+}
+
 /* Responsividade */
 @media (max-width: 1279px) {
   html.js .navigation {
@@ -4531,6 +4525,26 @@ html.splash-enabled .site-splash::after {
 
   .footer-brand {
     gap: 0.8rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-wrapper,
+  .logo-area {
+    gap: 0.3rem;
+  }
+
+  .logo-picture .logo-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .logo-text {
+    padding-left: 0.35rem;
+  }
+
+  .site-name {
+    font-size: 1.05rem;
   }
 }
 
