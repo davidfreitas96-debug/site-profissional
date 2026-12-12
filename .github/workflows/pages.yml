@@ -1,0 +1,67 @@
+name: Publicar site no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Preparar páginas e recursos públicos
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          git archive --format=tar HEAD -- '*.html' '*.css' '*.js' 'CNAME' 'robots.txt' 'sitemap.xml' 'images' 'materiais' ':!auditorias' ':!*.md' ':!.github' | tar -xf - -C "$RUNNER_TEMP/site"
+
+      - name: Incluir apenas avaliações aprovadas na cópia de publicação
+        working-directory: ${{ runner.temp }}/site
+        env:
+          SITE_APPROVED_REVIEWS: ${{ secrets.SITE_APPROVED_REVIEWS }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const slot = 'id="reviews-data">[]';
+          if (html.split(slot).length !== 2) throw Error('Modelo de avaliações inesperado.');
+          let items;
+          try {
+            items = JSON.parse(process.env.SITE_APPROVED_REVIEWS || '[]');
+          } catch {
+            throw Error('Formato inválido na configuração de avaliações.');
+          }
+          if (!Array.isArray(items)) throw Error('A configuração deve conter uma lista.');
+          const approved = items.filter(r => r && r.approved === true &&
+            Object.keys(r).every(k => ['approved', 'platform', 'stars', 'comment'].includes(k)) &&
+            ['Google', 'Conexa'].includes(r.platform) && typeof r.comment === 'string' && r.comment.trim() &&
+            Number.isInteger(r.stars) && r.stars >= 1 && r.stars <= 5);
+          const data = JSON.stringify(approved).replaceAll('<', '\\u003c');
+          fs.writeFileSync('index.html', html.replace(slot, () => 'id="reviews-data">' + data));
+          NODE
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/site
+          retention-days: 1
+
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
